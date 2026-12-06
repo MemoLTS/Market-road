@@ -1,8 +1,8 @@
 
 # Marketplace
-=====================
 
-Proyecto academico fullstack
+
+Proyecto academico fullstack 2
 
 Proyecto de pagina web que funciona como mercado entre personas (como marketplace)
 

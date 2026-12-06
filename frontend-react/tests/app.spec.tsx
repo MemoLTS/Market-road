@@ -65,6 +65,24 @@ describe('Navbar (sesión y menú responsivo)', () => {
         expect(logout).toHaveBeenCalled();
     });
 
+    it('el botón de la cuenta dice "Menú" y al abrirlo muestra el apodo', async () => {
+        guardarSesion({ token: 't', expiraEnMs: 60000, usuario: { id: 1, nombre: 'Ana', apodo: 'anita', rol: 'USUARIO' } as Usuario });
+        const c = await montarConApp(<Navbar />);
+        const etiqueta = () => c.querySelector('[data-testid=menu-usuario-etiqueta]').textContent;
+        expect(etiqueta()).toBe('Menú');
+        await clic(c.querySelector('.dropdown-toggle'));
+        expect(etiqueta()).toBe('anita');
+        await clic(c.querySelector('.dropdown-toggle'));
+        expect(etiqueta()).toBe('Menú');
+    });
+
+    it('sin apodo, al abrir el menú muestra el nombre', async () => {
+        guardarSesion({ token: 't', expiraEnMs: 60000, usuario: { id: 1, nombre: 'Ana', apodo: null, rol: 'USUARIO' } as Usuario });
+        const c = await montarConApp(<Navbar />);
+        await clic(c.querySelector('.dropdown-toggle'));
+        expect(c.querySelector('[data-testid=menu-usuario-etiqueta]').textContent).toBe('Ana');
+    });
+
     it('muestra la opción de administración solo al superusuario', async () => {
         guardarSesion({ token: 't', expiraEnMs: 60000, usuario: { id: 2, nombre: 'Admin', apodo: 'admin', rol: 'SUPERUSUARIO' } as Usuario });
         const c = await montarConApp(<Navbar />);
