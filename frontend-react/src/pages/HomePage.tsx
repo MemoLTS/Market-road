@@ -3,10 +3,12 @@ import Alert from '../components/common/Alert';
 import Modal from '../components/common/Modal';
 import Pagination from '../components/common/Pagination';
 import FiltersForm from '../components/publicaciones/FiltersForm';
+import OrdenarResultados, { nombreOrden } from '../components/publicaciones/OrdenarResultados';
 import type { ValoresFiltros } from '../components/publicaciones/FiltersForm';
 import PublicationForm from '../components/publicaciones/PublicationForm';
 import PublicationList from '../components/publicaciones/PublicationList';
 import { config } from '../config';
+import { formatoPrecio } from '../core/formato';
 import { useAuth } from '../context/AuthContext';
 import { useUi } from '../context/UiContext';
 import { useCategorias, usePublicaciones } from '../hooks/usePublicaciones';
@@ -25,10 +27,15 @@ export default function HomePage() {
     const [pagina, setPagina] = useState(0);
     const [publicando, setPublicando] = useState(false);
     const [busquedaAbierta, setBusquedaAbierta] = useState(false);
+    const [ordenAbierto, setOrdenAbierto] = useState(false);
     const [aviso, setAviso] = useState('');
     const { publicaciones, total, totalPaginas, cargando, error, recargar } = usePublicaciones({ ...filtros, pagina, tamano: TAMANO });
 
     const hayFiltros = JSON.stringify(filtros) !== JSON.stringify(FILTROS_INICIALES);
+    const hayRangoPrecio = filtros.precioMin !== '' || filtros.precioMax !== '';
+    const textoRango = hayRangoPrecio
+        ? `${filtros.precioMin !== '' ? formatoPrecio(filtros.precioMin) : '$0'} – ${filtros.precioMax !== '' ? formatoPrecio(filtros.precioMax) : 'sin límite'}`
+        : '';
 
     async function crear(datos: DatosPublicacion): Promise<void> {
         await publicacionesService.crear(datos);
@@ -60,9 +67,27 @@ export default function HomePage() {
                     onLimpiar={() => { setFiltros(FILTROS_INICIALES); setPagina(0); setVersionFiltros(v => v + 1); }} />
             </Modal>
 
-            <p className="text-secondary fw-semibold mb-3" aria-live="polite" data-testid="resumen">
-                {cargando ? 'Buscando...' : `${total} resultado${total === 1 ? '' : 's'}`}
-            </p>
+            <div className="d-flex flex-wrap align-items-center justify-content-between gap-2 mb-3">
+                <p className="text-secondary fw-semibold mb-0" aria-live="polite" data-testid="resumen">
+                    {cargando ? 'Buscando...' : `${total} resultado${total === 1 ? '' : 's'}`}
+                </p>
+                <div className="d-flex flex-wrap align-items-center gap-2">
+                    {hayRangoPrecio && <span className="badge rounded-pill text-bg-secondary" data-testid="rango-activo">{textoRango}</span>}
+                    <button type="button" className="btn btn-outline-secondary btn-sm btn-icono" onClick={() => setOrdenAbierto(true)}
+                        aria-haspopup="dialog" data-testid="abrir-orden">
+                        <i className="bi bi-sliders" aria-hidden="true" />
+                        <span>Ordenar: <span className="fw-semibold">{nombreOrden(filtros.orden)}</span></span>
+                    </button>
+                </div>
+            </div>
+            <OrdenarResultados abierto={ordenAbierto} onCerrar={() => setOrdenAbierto(false)}
+                valores={{ orden: filtros.orden, precioMin: filtros.precioMin, precioMax: filtros.precioMax, ubicacion: filtros.ubicacion }}
+                onAplicar={v => {
+                    setFiltros(f => ({ ...f, ...v }));
+                    setPagina(0);
+                    setVersionFiltros(n => n + 1);
+                    setOrdenAbierto(false);
+                }} />
             <PublicationList publicaciones={publicaciones} cargando={cargando} error={error}
                 vacio={hayFiltros ? 'No se encontraron publicaciones con esos criterios.' : 'Aún no hay publicaciones. ¡Sé la primera persona en publicar!'} />
             <div className="mt-4"><Pagination pagina={pagina} totalPaginas={totalPaginas} onCambiar={setPagina} /></div>

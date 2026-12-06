@@ -20,6 +20,7 @@ import { guardarSesion } from '../src/services/sesion';
 import { soportePanelService, soporteUsuarioService } from '../src/services/soporteService';
 import { publicacionesService } from '../src/services/publicacionesService';
 import { botonPorTexto, clic, desmontarTodo, enviarFormulario, escribir, esperar, montar, montarConApp, publicacionDePrueba, respuestaJson, texto } from './helpers';
+import { ESPERA_BUSQUEDA_MS } from '../src/components/common/SelectorLocalidad';
 
 const demo = { id: 1, nombre: 'Demo', apellido: 'Usuario', apodo: 'demo', correo: 'demo@marketroad.cl', ciudad: 'Concepción', rol: 'USUARIO' };
 const admin = { id: 2, nombre: 'Admin', apellido: 'Market', apodo: 'admin', correo: 'admin@marketroad.cl', rol: 'SUPERUSUARIO' };
@@ -683,8 +684,7 @@ describe('PerfilPage (modo simulado)', () => {
     const buscarCiudad = async (c: HTMLElement, consulta: string) => {
         spyOn(window, 'fetch').and.resolveTo(respuestaJson([{ lat: '-37.09', lon: '-73.15', class: 'place', type: 'town', address: { town: 'Lota', state: 'Biobío', country: 'Chile' } }]));
         await escribir(c.querySelector('#perfilCiudad'), consulta);
-        await clic(Array.from(c.querySelectorAll('button')).find(b => b.textContent === 'Buscar'));
-        await esperar(1300);
+        await esperar(ESPERA_BUSQUEDA_MS + 1300);
     };
 
     it('tiene un único botón de guardado', async () => {

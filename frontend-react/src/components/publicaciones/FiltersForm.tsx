@@ -11,6 +11,8 @@ export const ORDENES: { codigo: OrdenCatalogo; nombre: string }[] = [
     { codigo: 'RECIENTES', nombre: 'Más recientes' },
     { codigo: 'PRECIO_ASC', nombre: 'Precio: menor a mayor' },
     { codigo: 'PRECIO_DESC', nombre: 'Precio: mayor a menor' },
+    { codigo: 'NOMBRE_ASC', nombre: 'Nombre: A → Z' },
+    { codigo: 'NOMBRE_DESC', nombre: 'Nombre: Z → A' },
     { codigo: 'DISTANCIA', nombre: 'Más cercanas' },
 ];
 const RADIOS = ['5', '10', '25', '50', '100'];

@@ -185,3 +185,15 @@ Todo en TypeScript + React (frontend) y servicios Spring Boot (backend). No hay 
 ## Vigésima ronda: pruebas predeterminadas de Postman
 - `Documentos/postman/Market-Road.pruebas.postman_collection.json` (82 peticiones con `pm.test`) + `Market-Road.pruebas.postman_environment.json` + `foto-prueba.png` + `LEEME.md`. Cubre autenticación, perfil, publicaciones, mensajes y venta con confirmación, soporte, panel de soporte, administración y errores; sin tocar las cuentas de prueba.
 - Los scripts se revisaron solo por sintaxis (Node); aún no se ejecutaron contra el sistema levantado.
+
+
+# Menú de usuario, búsqueda de ciudad y ordenar resultados
+
+- **Menú de la cuenta (Navbar):** el botón dice «Menú» cuando está cerrado; al abrirlo muestra el apodo (o el nombre si no hay apodo). Se ajusta con `text-truncate` de Bootstrap.
+- **Ciudad (SelectorLocalidad — perfil, publicar y administración):** busca sola al escribir (espera 600 ms tras la última tecla, desde 2 letras); se quitó el botón «Buscar». Enter busca al instante. Solo la búsqueda más reciente actualiza la lista.
+- **Ordenar y filtrar (inicio):** nuevo botón junto a «N resultados» que abre una ventana (`OrdenarResultados`) con orden por precio (menor→mayor y mayor→menor), nombre (A→Z y Z→A), distancia a la ciudad del perfil, y rango de precio.
+  - Distancia sin sesión o sin ciudad en el perfil: muestra una alerta con «Cerrar» (no se elige ese orden) o «Ir a mi perfil» / «Iniciar sesión». Con la ciudad guardada sí se puede elegir.
+  - Las coordenadas de la ciudad se recuerdan en el navegador al guardarla en el perfil (`core/ubicacionCiudad.ts`); si no están, se buscan una vez en OpenStreetMap.
+- **Publication-Api:** `OrdenCatalogo` suma `NOMBRE_ASC` y `NOMBRE_DESC` (alias `nombre`/`alfabetico`); el orden ignora mayúsculas y tildes (`Collator` en español). Pruebas nuevas en `CatalogoProcesadorTest`.
+- **Base simulada (`baseDatos.ts`):** ordena por nombre y por distancia (las publicaciones sin coordenadas quedan al final, igual que el backend).
+- Pruebas: `tests/ordenar.spec.tsx` (nuevo) y casos nuevos en `direcciones`, `baseDatos` y `app`. Frontend: 321 pruebas OK. Backend: las clases del catálogo se compilaron y probaron por separado; falta correr `mvn test` (aquí no hay acceso a Maven Central).

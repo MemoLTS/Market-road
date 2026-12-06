@@ -15,6 +15,7 @@ import { useAsync } from '../hooks/useAsync';
 import { authService } from '../services/authService';
 import type { Usuario } from '../types/api';
 import { publicacionesService } from '../services/publicacionesService';
+import { recordarCoordenadasCiudad } from '../core/ubicacionCiudad';
 
 /** Función que, al guardar, entrega la foto ya recortada (512 x 512 JPEG), o null si no hay foto elegida. */
 export type GeneradorFoto = () => Promise<File | null>;
@@ -121,6 +122,8 @@ function FormularioPerfil({ usuario }: { usuario: Usuario }) {
         setGuardando(true);
         try {
             if (Object.keys(cambios).length) await authService.actualizarPerfil(cambios);
+            // Recuerda las coordenadas de la ciudad elegida para poder ordenar el catálogo por distancia.
+            if (cambios.ciudad && ciudad.lugar) recordarCoordenadasCiudad(cambios.ciudad, ciudad.lugar.ubicacion);
             if (quiereCorreo) { await authService.cambiarCorreo(correo.trim(), clave); setCorreo(''); setClave(''); }
             if (quiereClave) { await authService.cambiarContrasena(claveActualPerfil, claveNueva); setClaveActualPerfil(''); setClaveNueva(''); setClaveRepetir(''); }
             if (generarFoto) {

@@ -120,18 +120,36 @@ export function listarCategorias(): Categoria[] {
 }
 
 /** READ (lista): filtra, ordena y pagina igual que el endpoint GET /publicaciones. */
-export function listarPublicaciones({ q = '', categorias = [], precioMin = '', precioMax = '', orden = 'RELEVANCIA', pagina = 0, tamano = 12 }: FiltrosCatalogo = {}): Pagina<Publicacion> {
+/** Distancia en km entre dos puntos (fórmula de Haversine), igual que Geo.distanciaKm del backend. */
+export function distanciaKm(lat1: number, lon1: number, lat2: number, lon2: number): number {
+    const rad = (g: number) => g * Math.PI / 180;
+    const a = Math.sin(rad(lat2 - lat1) / 2) ** 2 + Math.cos(rad(lat1)) * Math.cos(rad(lat2)) * Math.sin(rad(lon2 - lon1) / 2) ** 2;
+    return 6371 * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+}
+
+const alfabetico = new Intl.Collator('es', { sensitivity: 'base' });
+
+export function listarPublicaciones({ q = '', categorias = [], precioMin = '', precioMax = '', ubicacion = null, orden = 'RELEVANCIA', pagina = 0, tamano = 12 }: FiltrosCatalogo = {}): Pagina<Publicacion> {
     const texto = q.trim().toLowerCase();
     let lista = cargar().publicaciones.filter(p => p.estado === 'ACTIVA');
     if (texto) lista = lista.filter(p => `${p.titulo} ${p.descripcion}`.toLowerCase().includes(texto));
     if (categorias.length) lista = lista.filter(p => categorias.includes(p.categoria));
     if (precioMin !== '') lista = lista.filter(p => p.precio >= Number(precioMin));
     if (precioMax !== '') lista = lista.filter(p => p.precio <= Number(precioMax));
+    // Con ubicación se calcula la distancia de cada publicación (las que no tienen coordenadas quedan sin distancia).
+    lista = lista.map(p => ({
+        ...p,
+        distanciaKm: ubicacion && p.latitud !== null && p.longitud !== null ? distanciaKm(ubicacion.lat, ubicacion.lon, p.latitud, p.longitud) : null,
+    }));
 
     const comparadores: Record<string, (a: Publicacion, b: Publicacion) => number> = {
         PRECIO_ASC: (a, b) => a.precio - b.precio,
         PRECIO_DESC: (a, b) => b.precio - a.precio,
         RECIENTES: (a, b) => b.fechaCreacion.localeCompare(a.fechaCreacion),
+        NOMBRE_ASC: (a, b) => alfabetico.compare(a.titulo.trim(), b.titulo.trim()),
+        NOMBRE_DESC: (a, b) => alfabetico.compare(b.titulo.trim(), a.titulo.trim()),
+        // Las publicaciones sin coordenadas van al final, como en el backend.
+        DISTANCIA: (a, b) => (a.distanciaKm ?? Infinity) - (b.distanciaKm ?? Infinity),
         RELEVANCIA: (a, b) => b.fechaCreacion.localeCompare(a.fechaCreacion),
     };
     lista = [...lista].sort(comparadores[orden] ?? comparadores.RELEVANCIA);

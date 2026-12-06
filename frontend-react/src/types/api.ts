@@ -108,7 +108,7 @@ export interface ConversacionDetalle {
     mensajes: Mensaje[];
 }
 
-export type OrdenCatalogo = 'RELEVANCIA' | 'PRECIO_ASC' | 'PRECIO_DESC' | 'DISTANCIA' | 'RECIENTES';
+export type OrdenCatalogo = 'RELEVANCIA' | 'PRECIO_ASC' | 'PRECIO_DESC' | 'DISTANCIA' | 'RECIENTES' | 'NOMBRE_ASC' | 'NOMBRE_DESC';
 
 export interface AdminPublicacion {
     id: number;

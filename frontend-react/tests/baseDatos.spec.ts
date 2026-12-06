@@ -24,6 +24,27 @@ describe('base de datos simulada (CRUD)', () => {
         expect(desc[0]).toBeGreaterThan(desc[desc.length - 1]);
     });
 
+    it('READ: ordena alfabéticamente por título (A→Z y Z→A, sin importar tildes ni mayúsculas)', () => {
+        const comparar = new Intl.Collator('es', { sensitivity: 'base' }).compare;
+        const asc = bd.listarPublicaciones({ orden: 'NOMBRE_ASC' }).contenido.map(p => p.titulo);
+        expect(asc).toEqual([...asc].sort(comparar));
+        const desc = bd.listarPublicaciones({ orden: 'NOMBRE_DESC' }).contenido.map(p => p.titulo);
+        expect(desc).toEqual([...asc].reverse());
+    });
+
+    it('READ: por distancia ordena de la más cercana a la más lejana y deja al final las sin ubicación', () => {
+        // Concepción (cerca), Santiago (lejos); el resto queda sin coordenadas.
+        const [a, b] = bd.listarPublicaciones({ orden: 'RECIENTES' }).contenido;
+        bd.actualizarPublicacion(a.id, { latitud: -33.45, longitud: -70.66 });
+        bd.actualizarPublicacion(b.id, { latitud: -36.82, longitud: -73.05 });
+        const lista = bd.listarPublicaciones({ orden: 'DISTANCIA', ubicacion: { lat: -36.83, lon: -73.06 } }).contenido;
+        expect(lista[0].id).toBe(b.id);
+        expect(lista[1].id).toBe(a.id);
+        expect(lista[0].distanciaKm).toBeLessThan(5);
+        expect(lista[1].distanciaKm).toBeGreaterThan(300);
+        expect(lista[lista.length - 1].distanciaKm).toBeNull();
+    });
+
     it('CREATE: agrega una publicación al inicio con id nuevo', () => {
         const usuario = bd.listarUsuarios()[0];
         const nueva = bd.crearPublicacion({ titulo: ' Mesa ', precio: '45000,5', descripcion: 'Mesa de madera', ubicacion: 'Coronel', categoria: 'HOGAR', modalidadesEntrega: ['ENVIO'] } as DatosPublicacion, usuario);

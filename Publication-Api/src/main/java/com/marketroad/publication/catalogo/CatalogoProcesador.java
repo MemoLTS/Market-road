@@ -1,10 +1,12 @@
 package com.marketroad.publication.catalogo;
 
+import java.text.Collator;
 import java.time.OffsetDateTime;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
+import java.util.Locale;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
@@ -71,11 +73,29 @@ public class CatalogoProcesador {
                         .thenComparing(recientes);
             case RECIENTES:
                 return recientes;
+            case NOMBRE_ASC:
+                return Comparator.<Resultado, String>comparing(r -> tituloDe(r), alfabetico())
+                        .thenComparing(recientes);
+            case NOMBRE_DESC:
+                return Comparator.<Resultado, String>comparing(r -> tituloDe(r), alfabetico().reversed())
+                        .thenComparing(recientes);
             case RELEVANCIA:
             default:
                 return Comparator.<Resultado, Integer>comparing(Resultado::puntaje, Comparator.reverseOrder())
                         .thenComparing(recientes);
         }
+    }
+
+    /** Compara en español ignorando mayúsculas y tildes («árbol» va junto a «arbol», antes de «bicicleta»). */
+    private static Comparator<String> alfabetico() {
+        Collator collator = Collator.getInstance(Locale.forLanguageTag("es"));
+        collator.setStrength(Collator.PRIMARY);
+        return collator::compare;
+    }
+
+    private static String tituloDe(Resultado r) {
+        String titulo = r.candidato().titulo();
+        return titulo == null ? "" : titulo.trim();
     }
 
     public <T> List<T> pagina(List<T> lista, int pagina, int tamano) {

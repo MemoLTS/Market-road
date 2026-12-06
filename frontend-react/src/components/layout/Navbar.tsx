@@ -30,6 +30,8 @@ export default function Navbar() {
         return () => { activo = false; clearInterval(intervalo); };
     }, [autenticado, deshabilitada]);
 
+    const nombreVisible = usuario?.apodo?.trim() || usuario?.nombre?.trim() || 'Mi cuenta';
+
     const cerrarMenus = () => { setAbierto(false); setMenuUsuario(false); };
 
     async function salir() {
@@ -76,15 +78,20 @@ export default function Navbar() {
                         )}
                         {autenticado && (
                             <div className="dropdown">
-                                <button type="button" className="btn btn-light border dropdown-toggle d-flex align-items-center justify-content-center" aria-expanded={menuUsuario}
+                                <button type="button" className="btn btn-light border dropdown-toggle d-flex align-items-center gap-2" aria-expanded={menuUsuario}
                                     onClick={() => setMenuUsuario(m => !m)}>
                                     {usuario ? (
-                                        <span className="avatar me-2">
+                                        <span className="avatar">
                                             <span className="avatar-inicial" aria-hidden="true">{(usuario.nombre || usuario.apodo || '?').charAt(0).toUpperCase()}</span>
                                             <img src={`${config.apiBaseUrl}/usuarios/${usuario.id}/foto?v=${Date.now()}`} alt="Foto de perfil" width="36" height="36"
                                                 className="avatar-foto" onError={e => { e.currentTarget.style.visibility = 'hidden'; }} />
                                         </span>
                                     ) : null}
+                                    {/* Cerrado dice "Menú"; abierto muestra el apodo o, si no tiene, el nombre. */}
+                                    <span className="d-inline-block text-truncate text-start" style={{ maxWidth: '10rem' }} data-testid="menu-usuario-etiqueta"
+                                        title={menuUsuario ? nombreVisible : undefined}>
+                                        {menuUsuario ? nombreVisible : 'Menú'}
+                                    </span>
                                 </button>
                                 <ul className={`dropdown-menu dropdown-menu-end ${menuUsuario ? 'show' : ''}`}>
                                     {deshabilitada ? (

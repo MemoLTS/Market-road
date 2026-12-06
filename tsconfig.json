@@ -8,7 +8,7 @@
       "DOM",
       "DOM.Iterable"
     ],
-    "rootDir": "src",
+    "rootDir": ".",
     "outDir": "Js",
     "strict": true,
     "noImplicitReturns": true,
@@ -19,6 +19,10 @@
     "types": []
   },
   "include": [
-    "src/**/*.ts"
+    "**/*.ts"
+  ],
+  "exclude": [
+    "Js",
+    "node_modules"
   ]
 }

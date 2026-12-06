@@ -257,6 +257,31 @@ class CatalogoProcesadorTest {
     }
 
     @Test
+    void ordenaAlfabeticamentePorTituloEnAmbosSentidos() {
+        var asc = procesador.procesar(muestra(), consulta("", null, null, null, null, null, null, OrdenCatalogo.NOMBRE_ASC));
+        assertEquals(List.of(3L, 2L, 1L, 4L), ids(asc));
+        var desc = procesador.procesar(muestra(), consulta("", null, null, null, null, null, null, OrdenCatalogo.NOMBRE_DESC));
+        assertEquals(List.of(4L, 1L, 2L, 3L), ids(desc));
+    }
+
+    @Test
+    void ordenAlfabeticoIgnoraMayusculasYTildes() {
+        List<Candidato> l = List.of(
+                item(20, "zapatos", "", CategoriaPublicacion.HOGAR, "1000", null, null, 1),
+                item(21, "Árbol de navidad", "", CategoriaPublicacion.HOGAR, "1000", null, null, 2),
+                item(22, "arco", "", CategoriaPublicacion.HOGAR, "1000", null, null, 3));
+        var r = procesador.procesar(l, consulta("", null, null, null, null, null, null, OrdenCatalogo.NOMBRE_ASC));
+        assertEquals(List.of(21L, 22L, 20L), ids(r));
+    }
+
+    @Test
+    void ordenAlfabeticoAceptaAlias() {
+        assertEquals(OrdenCatalogo.NOMBRE_ASC, OrdenCatalogo.desdeTexto("nombre"));
+        assertEquals(OrdenCatalogo.NOMBRE_ASC, OrdenCatalogo.desdeTexto("alfabetico"));
+        assertEquals(OrdenCatalogo.NOMBRE_DESC, OrdenCatalogo.desdeTexto("nombre-desc"));
+    }
+
+    @Test
     void paginaLaListaOrdenada() {
         List<Integer> l = new ArrayList<>();
         for (int i = 0; i < 25; i++) l.add(i);

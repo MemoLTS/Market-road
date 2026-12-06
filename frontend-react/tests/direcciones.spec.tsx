@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import App from '../src/App';
-import SelectorLocalidad from '../src/components/common/SelectorLocalidad';
+import SelectorLocalidad, { ESPERA_BUSQUEDA_MS } from '../src/components/common/SelectorLocalidad';
 import type { ValorLocalidad } from '../src/components/common/SelectorLocalidad';
 import { validarLocalidad } from '../src/core/localidad';
 import RutaProtegida from '../src/components/layout/RutaProtegida';
@@ -152,21 +152,49 @@ describe('SelectorLocalidad (búsqueda y elección de localidad)', () => {
         const [valor, setValor] = useState<ValorLocalidad>({ ubicacion: inicial, lugar: null });
         return <><SelectorLocalidad id="locPrueba" valor={valor} original={original} onCambiar={setValor} /><output data-testid="valor">{valor.ubicacion}|{valor.lugar ? 'confirmada' : 'sin-confirmar'}</output></>;
     }
-    const buscar = (c: HTMLElement) => clic(Array.from(c.querySelectorAll('button')).find(b => b.textContent === 'Buscar'));
+    /** Escribe en el campo y espera la búsqueda automática (pausa + cola de Nominatim de 1 s). */
+    const escribirYEsperar = async (c: HTMLElement, valor: string) => {
+        await escribir(c.querySelector('#locPrueba'), valor);
+        await esperar(ESPERA_BUSQUEDA_MS + 1300);
+    };
 
-    it('pide al menos 2 letras antes de buscar', async () => {
+    it('ya no tiene botón «Buscar»: busca solo al escribir', async () => {
+        const c = await montar(<Controlado />);
+        expect(Array.from(c.querySelectorAll('button')).some(b => b.textContent === 'Buscar')).toBe(false);
+    });
+
+    it('con menos de 2 letras no busca', async () => {
+        const espia = spyOn(window, 'fetch');
+        const c = await montar(<Controlado />);
+        await escribir(c.querySelector('#locPrueba'), 'C');
+        await esperar(ESPERA_BUSQUEDA_MS + 100);
+        expect(espia).not.toHaveBeenCalled();
+    });
+
+    it('mientras se escribe no consulta: espera a que se deje de teclear y hace una sola búsqueda', async () => {
+        const espia = spyOn(window, 'fetch').and.resolveTo(respuestaJson([resultado]));
+        const c = await montar(<Controlado />);
+        await escribir(c.querySelector('#locPrueba'), 'Con');
+        await escribir(c.querySelector('#locPrueba'), 'Conce');
+        expect(espia).not.toHaveBeenCalled();
+        await esperar(ESPERA_BUSQUEDA_MS + 1300);
+        expect(espia).toHaveBeenCalledTimes(1);
+        expect(String(espia.calls.mostRecent().args[0])).toContain('q=Conce');
+    });
+
+    it('con Enter busca al instante y avisa si hay menos de 2 letras', async () => {
         const espia = spyOn(window, 'fetch');
         const c = await montar(<Controlado inicial="C" />);
-        await buscar(c);
+        c.querySelector('#locPrueba').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+        await esperar(10);
         expect(texto(c)).toContain('al menos 2 letras');
         expect(espia).not.toHaveBeenCalled();
     });
 
     it('muestra las localidades encontradas y al elegir una la confirma con sus coordenadas', async () => {
         spyOn(window, 'fetch').and.resolveTo(respuestaJson([resultado]));
-        const c = await montar(<Controlado inicial="Concep" />);
-        await buscar(c);
-        await esperar(1300);
+        const c = await montar(<Controlado />);
+        await escribirYEsperar(c, 'Concep');
         const opcion = c.querySelector('ul[aria-label="Resultados de localidades"] button') as HTMLButtonElement;
         expect(opcion.textContent).toBe('Concepción, Biobío, Chile');
         await clic(opcion);
@@ -177,9 +205,8 @@ describe('SelectorLocalidad (búsqueda y elección de localidad)', () => {
 
     it('al volver a escribir se pierde la confirmación', async () => {
         spyOn(window, 'fetch').and.resolveTo(respuestaJson([resultado]));
-        const c = await montar(<Controlado inicial="Concep" />);
-        await buscar(c);
-        await esperar(1300);
+        const c = await montar(<Controlado />);
+        await escribirYEsperar(c, 'Concep');
         await clic(c.querySelector('ul[aria-label="Resultados de localidades"] button'));
         await escribir(c.querySelector('#locPrueba'), 'Lota');
         expect(c.querySelector('[data-testid="valor"]')?.textContent).toBe('Lota|sin-confirmar');
@@ -187,17 +214,15 @@ describe('SelectorLocalidad (búsqueda y elección de localidad)', () => {
 
     it('avisa cuando no hay resultados', async () => {
         spyOn(window, 'fetch').and.resolveTo(respuestaJson([]));
-        const c = await montar(<Controlado inicial="Zzzzz" />);
-        await buscar(c);
-        await esperar(1300);
+        const c = await montar(<Controlado />);
+        await escribirYEsperar(c, 'Zzzzz');
         expect(texto(c)).toContain('No encontramos ciudades, pueblos o aldeas');
     });
 
     it('si el servicio falla muestra el error y deja seguir escribiendo', async () => {
         spyOn(window, 'fetch').and.resolveTo(respuestaJson({}, 500));
-        const c = await montar(<Controlado inicial="Concep" />);
-        await buscar(c);
-        await esperar(1300);
+        const c = await montar(<Controlado />);
+        await escribirYEsperar(c, 'Concep');
         expect(texto(c)).toContain('No se pudo consultar el servicio de ubicaciones');
     });
 
