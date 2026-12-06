@@ -1,5 +1,6 @@
 package api.com.v1.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 
 import jakarta.validation.Valid;
@@ -28,6 +29,7 @@ import api.com.v1.service.UsuarioService;
 
 @RestController
 @RequestMapping("/api/v1/admin/usuarios")
+@Tag(name = "Administración de usuarios")
 public class AdminUsuarioController {
 
     @Autowired

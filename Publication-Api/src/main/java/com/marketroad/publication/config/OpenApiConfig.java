@@ -1,0 +1,27 @@
+package com.marketroad.publication.config;
+
+import io.swagger.v3.oas.models.Components;
+import io.swagger.v3.oas.models.OpenAPI;
+import io.swagger.v3.oas.models.info.Info;
+import io.swagger.v3.oas.models.security.SecurityRequirement;
+import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * Documentación OpenAPI/Swagger del servicio. Interfaz en http://localhost:8083/swagger-ui.html y
+ * especificación en /v3/api-docs. Para probar rutas protegidas: iniciar sesión en User-Api
+ * (POST /api/v1/auth/login), copiar el token y pegarlo en el botón "Authorize".
+ */
+@Configuration
+public class OpenApiConfig {
+
+    @Bean
+    public OpenAPI openApi() {
+        return new OpenAPI()
+                .info(new Info().title("Market-Road · Publication-Api").version("1.0.0").description("Publicaciones, catálogo, mensajería, ventas y moderación. Cuentas de prueba: vendedor.prueba@marketroad.local / comprador.prueba@marketroad.local (contraseña Prueba12345) y el superusuario admin@marketroad.local (Admin12345). Pasos: 1) POST /api/v1/auth/login en User-Api (ya viene con datos de ejemplo), 2) copiar el campo token, 3) pegarlo en Authorize."))
+                .components(new Components().addSecuritySchemes("bearerAuth",
+                        new SecurityScheme().type(SecurityScheme.Type.HTTP).scheme("bearer").bearerFormat("JWT")))
+                .addSecurityItem(new SecurityRequirement().addList("bearerAuth"));
+    }
+}

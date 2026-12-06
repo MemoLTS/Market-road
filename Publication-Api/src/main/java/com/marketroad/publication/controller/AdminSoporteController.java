@@ -1,5 +1,6 @@
 package com.marketroad.publication.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -24,6 +25,7 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @RestController
 @RequestMapping("/api/v1/admin/soporte/tickets")
+@Tag(name = "Soporte legado (administración)")
 public class AdminSoporteController {
     @Autowired
     private SoporteService service;

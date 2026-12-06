@@ -1,5 +1,6 @@
 package com.marketroad.publication.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.util.List;
 
@@ -23,6 +24,7 @@ import jakarta.validation.Valid;
 @Validated
 @RestController
 @RequestMapping("/api/v1/soporte/tickets")
+@Tag(name = "Soporte legado")
 public class SoporteController {
     @Autowired
     private SoporteService service;

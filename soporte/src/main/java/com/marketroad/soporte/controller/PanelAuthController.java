@@ -1,5 +1,6 @@
 package com.marketroad.soporte.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -21,6 +22,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/soporte/panel/auth")
+@Tag(name = "Panel: autenticación del personal")
 public class PanelAuthController {
     @Autowired
     private PersonalService service;
@@ -36,11 +38,13 @@ public class PanelAuthController {
         return ResponseEntity.ok(service.loginConUsuario(IdentidadUsuario.de(request)));
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "tokenPersonal")
     @GetMapping("/yo")
     public ResponseEntity<PersonalDTO> yo(HttpServletRequest request) {
         return ResponseEntity.ok(service.yo(IdentidadPersonal.de(request)));
     }
 
+    @io.swagger.v3.oas.annotations.security.SecurityRequirement(name = "tokenPersonal")
     @PostMapping("/contrasena")
     public ResponseEntity<Void> cambiarContrasena(@Valid @RequestBody CambiarContrasenaRequestDTO body,
             HttpServletRequest request) {

@@ -51,7 +51,7 @@ public class SoporteAuthFilter extends HttpFilter {
             noAutorizado(response, "Debes iniciar sesión para acceder a este recurso");
             return;
         }
-        String token = header.substring(7).trim();
+        String token = limpiarToken(header.substring(7));
         // La autenticación va en su propio try: así un error de un controlador nunca se
         // confunde con un token inválido.
         try {
@@ -93,5 +93,14 @@ public class SoporteAuthFilter extends HttpFilter {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(mapper.writeValueAsString(Map.of("mensaje", mensaje)));
+    }
+
+    /** Quita un "Bearer " repetido o comillas: Swagger UI antepone "Bearer " solo, y es común pegarlo también en el token. */
+    static String limpiarToken(String token) {
+        String t = token.trim();
+        while (t.regionMatches(true, 0, "Bearer ", 0, 7) || t.startsWith("\"")) {
+            t = t.regionMatches(true, 0, "Bearer ", 0, 7) ? t.substring(7).trim() : t.replace("\"", "").trim();
+        }
+        return t;
     }
 }

@@ -1,5 +1,6 @@
 package com.marketroad.soporte.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.annotation.Validated;
@@ -22,6 +23,7 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @RestController
 @RequestMapping("/api/v1/soporte/admin/tickets")
+@Tag(name = "Administración de tickets")
 public class AdminTicketController {
     @Autowired
     private TicketService service;

@@ -158,3 +158,16 @@ Todo en TypeScript + React (frontend) y servicios Spring Boot (backend). No hay 
 - Modelo: `EstadoVenta`, `Publicacion.ventaEstado/ventaDetalle`, `ConversacionResumenDTO.ventaEstado/ventaDetalle`, `RespuestaVentaDTO`, `VisibilidadDTO`.
 - Tests: `VentaConfirmacionTest` (Java, sin ejecutar: Maven sin red) y `tests/ventas.spec.tsx` (Karma 300/300).
 - Requisitos: HU-61 a HU-67 en el xlsx.
+
+## Decimosexta ronda: Swagger (pauta EFT 8a)
+- `springdoc-openapi-starter-webmvc-ui 2.6.0` en User-Api, Publication-Api y Soporte-Api, con `OpenApiConfig` (esquema Bearer JWT para el botón *Authorize*) y `@Tag` en cada controlador.
+- Interfaz: http://localhost:8084/swagger-ui.html (User-Api), http://localhost:8083/swagger-ui.html (Publication-Api) y http://localhost:8086/swagger-ui.html (Soporte-Api). Especificación JSON en `/v3/api-docs` de cada puerto.
+- Publication-Api: `JwtAuthFilter` deja pasar sin token `/swagger-ui*` y `/v3/api-docs*`; las demás rutas siguen protegidas. User-Api y Soporte-Api ya no filtraban esas rutas.
+- Tests: `SwaggerPublicoTest` (Publication-Api) y `OpenApiConfigTest` (User-Api y Soporte-Api). Java sin ejecutar: Maven sin red.
+- JWT en soporte (revisado): los tres servicios comparten `JWT_SECRET` (mismo valor por defecto y en docker-compose); Soporte-Api valida el token de usuario con los mismos claims (`sub`, `apodo`, `correo`, `rol`). Las personas usuarias usan sus tickets con el mismo token; el superusuario entra al panel con `POST /soporte/panel/auth/sso`, sin volver a iniciar sesión.
+
+## Decimoséptima ronda: documentos entregables (pauta EFT)
+- `Documentos/Manual_de_Usuario_Market-Road.docx`: manual paso a paso (registro, catálogo, publicar, mensajes, venta con confirmación, soporte, administración, preguntas frecuentes).
+- `Documentos/Documentacion_APIs_Market-Road.docx`: referencia de rutas, permisos, cuerpos y errores de User-Api, Publication-Api y Soporte-Api.
+- `Documentos/APIs_e_Integracion_Market-Road.docx`: arquitectura, Docker Compose, capa de servicios del frontend, matriz pantalla ↔ endpoint ↔ CRUD, flujos y comunicación entre servicios.
+- `Documentos/Guia_Pruebas_Requests_Docente_Market-Road.docx`: requests de ejemplo con respuesta esperada para cada caso (incluye cuentas de prueba).

@@ -46,7 +46,7 @@ public class JwtAuthFilter extends HttpFilter {
             return;
         }
 
-        String token = header.substring(BEARER.length()).trim();
+        String token = limpiarToken(header.substring(BEARER.length()));
 
         try {
             Long usuarioId = jwtUtil.obtenerUsuarioId(token);
@@ -82,5 +82,14 @@ public class JwtAuthFilter extends HttpFilter {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(objectMapper.writeValueAsString(java.util.Map.of("mensaje", mensaje)));
+    }
+
+    /** Quita un "Bearer " repetido o comillas: Swagger UI antepone "Bearer " solo, y es común pegarlo también en el token. */
+    static String limpiarToken(String token) {
+        String t = token.trim();
+        while (t.regionMatches(true, 0, "Bearer ", 0, 7) || t.startsWith("\"")) {
+            t = t.regionMatches(true, 0, "Bearer ", 0, 7) ? t.substring(7).trim() : t.replace("\"", "").trim();
+        }
+        return t;
     }
 }

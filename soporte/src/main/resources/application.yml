@@ -39,3 +39,13 @@ usuarios:
   api:
     url: ${USUARIOS_API_URL:http://localhost:8084}
     cache-ms: 10000
+
+# Swagger UI en /swagger-ui.html y especificación en /v3/api-docs
+springdoc:
+  swagger-ui:
+    tags-sorter: alpha
+    operations-sorter: method
+    display-request-duration: true
+    persist-authorization: true
+  api-docs:
+    path: /v3/api-docs

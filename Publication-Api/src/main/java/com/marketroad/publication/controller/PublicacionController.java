@@ -1,5 +1,6 @@
 package com.marketroad.publication.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.math.BigDecimal;
 import java.net.URI;
 import java.util.List;
@@ -29,6 +30,7 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @RestController
 @RequestMapping("/api/v1/publicaciones")
+@Tag(name = "Publicaciones")
 public class PublicacionController {
     @Autowired
     private PublicacionService service;

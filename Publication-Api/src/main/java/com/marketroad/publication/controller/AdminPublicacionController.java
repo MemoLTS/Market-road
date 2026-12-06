@@ -1,5 +1,6 @@
 package com.marketroad.publication.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.util.List;
 
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,6 +26,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/admin/publicaciones")
+@Tag(name = "Administración de publicaciones")
 public class AdminPublicacionController {
     @Autowired
     private AdminPublicacionService service;

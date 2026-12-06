@@ -1,5 +1,6 @@
 package api.com.v1.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.util.List;
@@ -37,6 +38,7 @@ import jakarta.validation.Valid;
 
 @RestController
 @RequestMapping("/api/v1/usuarios")
+@Tag(name = "Usuarios")
 public class UsuarioController {
 
     private static final byte[] FOTO_PERFIL_PREDETERMINADA = (

@@ -1,5 +1,7 @@
 package com.marketroad.soporte.controller;
 
+import io.swagger.v3.oas.annotations.security.SecurityRequirement;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.util.List;
 
@@ -27,6 +29,8 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @RestController
 @RequestMapping("/api/v1/soporte/panel/personal")
+@SecurityRequirement(name = "tokenPersonal")
+@Tag(name = "Panel: personal de soporte")
 public class PanelPersonalController {
     @Autowired
     private PersonalService service;

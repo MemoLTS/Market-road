@@ -141,3 +141,27 @@ los datos viven solo en el navegador y **no** llegan al backend; React muestra u
 - Dashboard (React, pestaña *Dashboard* del superusuario): apartado **Actividad de publicaciones** con publicaciones nuevas
   y publicaciones cerradas en ventas en las últimas 24 h, 7 o 30 días. API: `GET /api/v1/admin/publicaciones/resumen?dias=7`.
 - Una venta cerrada sigue cerrando la publicación completa (no descuenta unidades).
+
+
+## Documentación de la API (Swagger / OpenAPI)
+
+Con los contenedores levantados, cada servicio publica su documentación interactiva:
+
+| Servicio | Swagger UI | Especificación |
+|---|---|---|
+| User-Api | http://localhost:8084/swagger-ui.html | http://localhost:8084/v3/api-docs |
+| Publication-Api | http://localhost:8083/swagger-ui.html | http://localhost:8083/v3/api-docs |
+| Soporte-Api | http://localhost:8086/swagger-ui.html | http://localhost:8086/v3/api-docs |
+
+Para probar rutas protegidas: ejecutar `POST /api/v1/auth/login` en User-Api, copiar el token de la respuesta y pegarlo en el botón **Authorize** de cualquiera de las tres interfaces (el mismo token vale en los tres servicios).
+
+### Cuentas de prueba (para docentes)
+
+| Rol | Correo | Contraseña |
+|---|---|---|
+| Superusuario | `admin@marketroad.local` | `Admin12345` |
+| Usuario (vendedor) | `vendedor.prueba@marketroad.local` | `Prueba12345` |
+| Usuario (comprador) | `comprador.prueba@marketroad.local` | `Prueba12345` |
+| Personal de soporte (panel) | `soporte-admin@marketroad.local` | `Soporte12345` |
+
+En Swagger: `POST /api/v1/auth/login` con `{"correo": "...", "contrasena": "..."}`, copiar el valor de `token` y pegarlo en **Authorize**. Las cuentas de prueba se crean al arrancar User-Api y se desactivan con `USUARIOS_PRUEBA_HABILITADO=false`. En el panel de soporte el superusuario entra solo; la cuenta del personal usa las variables `SOPORTE_ADMIN_*` de `docker-compose.yml`.

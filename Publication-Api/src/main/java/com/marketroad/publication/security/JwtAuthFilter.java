@@ -33,7 +33,7 @@ public class JwtAuthFilter extends HttpFilter {
             return;
         }
         try {
-            String token = header.substring(7).trim();
+            String token = limpiarToken(header.substring(7));
             Identidad identidad = jwtUtil.obtenerIdentidad(token);
             if (verificador != null && !identidad.esSuperusuario()) {
                 VerificadorCuenta.Estado cuenta = verificador.consultar(identidad.usuarioId(), token);
@@ -56,6 +56,9 @@ public class JwtAuthFilter extends HttpFilter {
     private boolean esPublica(HttpServletRequest request) {
         String path = request.getRequestURI();
         String method = request.getMethod();
+        if (path.startsWith("/swagger-ui") || path.startsWith("/v3/api-docs")) {
+            return true;
+        }
         return "GET".equalsIgnoreCase(method)
                 && (path.equals("/api/v1/publicaciones") || path.equals("/api/v1/publicaciones/categorias")
                     || path.matches("/api/v1/publicaciones/[0-9]+")
@@ -74,5 +77,14 @@ public class JwtAuthFilter extends HttpFilter {
         response.setContentType("application/json");
         response.setCharacterEncoding("UTF-8");
         response.getWriter().write(mapper.writeValueAsString(Map.of("mensaje", mensaje)));
+    }
+
+    /** Quita un "Bearer " repetido o comillas: Swagger UI antepone "Bearer " solo, y es común pegarlo también en el token. */
+    static String limpiarToken(String token) {
+        String t = token.trim();
+        while (t.regionMatches(true, 0, "Bearer ", 0, 7) || t.startsWith("\"")) {
+            t = t.regionMatches(true, 0, "Bearer ", 0, 7) ? t.substring(7).trim() : t.replace("\"", "").trim();
+        }
+        return t;
     }
 }

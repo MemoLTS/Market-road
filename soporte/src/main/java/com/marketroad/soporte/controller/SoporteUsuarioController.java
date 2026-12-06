@@ -1,5 +1,6 @@
 package com.marketroad.soporte.controller;
 
+import io.swagger.v3.oas.annotations.tags.Tag;
 import java.net.URI;
 import java.util.List;
 
@@ -29,6 +30,7 @@ import jakarta.validation.constraints.Positive;
 @Validated
 @RestController
 @RequestMapping("/api/v1/soporte")
+@Tag(name = "Tickets del usuario")
 public class SoporteUsuarioController {
     @Autowired
     private TicketService service;
