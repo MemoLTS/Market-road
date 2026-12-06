@@ -132,6 +132,7 @@ describe('PublicationForm: mapa y unidades', () => {
         await escribir(c.querySelector('#pubUbicacion'), 'Concepción');
         await escribir(c.querySelector('#pubUnidades'), '4');
         await clic(c.querySelector('#mod-ENVIO'));
+        await clic(c.querySelector('#pubAcepta'));
         const entrada = c.querySelector('#pubFotos') as HTMLInputElement;
         const transferencia = new DataTransfer();
         transferencia.items.add(new File(['x'], 'foto.png', { type: 'image/png' }));

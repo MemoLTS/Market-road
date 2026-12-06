@@ -171,3 +171,17 @@ Todo en TypeScript + React (frontend) y servicios Spring Boot (backend). No hay 
 - `Documentos/Documentacion_APIs_Market-Road.docx`: referencia de rutas, permisos, cuerpos y errores de User-Api, Publication-Api y Soporte-Api.
 - `Documentos/APIs_e_Integracion_Market-Road.docx`: arquitectura, Docker Compose, capa de servicios del frontend, matriz pantalla ↔ endpoint ↔ CRUD, flujos y comunicación entre servicios.
 - `Documentos/Guia_Pruebas_Requests_Docente_Market-Road.docx`: requests de ejemplo con respuesta esperada para cada caso (incluye cuentas de prueba).
+
+## Decimoctava ronda: video embebido (pauta 1b)
+- Nuevo video tutorial de 50 s (`frontend-react/public/videos/market-road-demo.mp4`, 1280×720, H.264) con póster; recorre registro, catálogo, publicar, mensajes y ofertas, marcar como vendido y confirmación de la compra.
+- Componente `components/common/VideoTutorial.tsx` (`<video controls>` HTML5, sin dependencias externas) embebido en la página nueva `/#/como-funciona` y en `Nosotros`; enlace "Cómo funciona" en el pie de página.
+- Pruebas nuevas en `tests/paginas.spec.tsx` ("Video tutorial embebido"). Pendiente ejecutar `npm test` (sin red en este entorno).
+
+## Decimonovena ronda: casilla de responsabilidad al publicar
+- `PublicationForm`: casilla obligatoria (solo al crear) "Market-Road no se hace cargo de los productos que se venden en el sitio. Se aceptan todo tipo de productos, excepto los relacionados con niños". Sin marcarla no se envía y se muestra un error.
+- `Nosotros` muestra el mismo aviso. Pruebas actualizadas (`formularios.spec`, `mejoras.spec`) y una nueva que verifica el bloqueo sin la casilla.
+- Es una regla de la interfaz: el backend no la valida ni bloquea publicaciones de artículos para niños; eso sería moderación (soporte/administración).
+
+## Vigésima ronda: pruebas predeterminadas de Postman
+- `Documentos/postman/Market-Road.pruebas.postman_collection.json` (82 peticiones con `pm.test`) + `Market-Road.pruebas.postman_environment.json` + `foto-prueba.png` + `LEEME.md`. Cubre autenticación, perfil, publicaciones, mensajes y venta con confirmación, soporte, panel de soporte, administración y errores; sin tocar las cuentas de prueba.
+- Los scripts se revisaron solo por sintaxis (Node); aún no se ejecutaron contra el sistema levantado.

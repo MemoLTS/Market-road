@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import type { ChangeEvent, FormEvent } from 'react';
 import Alert from '../components/common/Alert';
+import VideoTutorial from '../components/common/VideoTutorial';
 import { Link } from '../core/router';
 import { primerError, validarCorreo, validarMensaje, validarNombre } from '../core/validaciones';
 
@@ -11,14 +12,34 @@ export function NosotrosPage() {
             <h1 className="h2 mb-3">Sobre Market-Road</h1>
             <p>Market-Road es una plataforma que conecta a personas que quieren vender con personas que quieren comprar artículos de segunda mano.</p>
             <p>Somos solo intermediarios: no cobramos comisiones, no procesamos pagos ni gestionamos envíos. El acuerdo de precio, pago y entrega se coordina entre las dos partes a través del chat y las ofertas de la plataforma.</p>
+            <div className="alert alert-warning" role="note" data-testid="aviso-responsabilidad"><strong>Importante:</strong> Market-Road no se hace cargo de los productos que se venden en el sitio. Se aceptan todo tipo de productos, excepto los relacionados con niños.</div>
             <h2 className="h5 mt-4">Cómo funciona</h2>
             <ol>
                 <li>Crea una cuenta gratuita.</li>
                 <li>Publica tu artículo con fotos, precio y localidad.</li>
                 <li>Recibe mensajes y ofertas, y acuerda la entrega.</li>
             </ol>
+            <div className="mb-4"><VideoTutorial /></div>
             <Link to="/" className="btn btn-primary">Ver publicaciones</Link>
             </div></div>
+        </div>
+    );
+}
+
+export function ComoFuncionaPage() {
+    return (
+        <div className="container py-4" style={{ maxWidth: 900 }}>
+            <h1 className="h2 mb-3">Cómo funciona Market-Road</h1>
+            <p className="text-secondary">Mira el video y sigue los pasos para comprar y vender entre personas.</p>
+            <VideoTutorial />
+            <ol className="mt-4">
+                <li><strong>Crea tu cuenta</strong> e inicia sesión.</li>
+                <li><strong>Explora el catálogo</strong> con la búsqueda y los filtros.</li>
+                <li><strong>Publica tu artículo</strong> con fotos, precio y ubicación.</li>
+                <li><strong>Conversa y negocia</strong> por mensajes y ofertas.</li>
+                <li><strong>Marca como vendido</strong> eligiendo a quién; esa persona confirma la compra.</li>
+            </ol>
+            <Link to="/" className="btn btn-primary">Ver publicaciones</Link>
         </div>
     );
 }

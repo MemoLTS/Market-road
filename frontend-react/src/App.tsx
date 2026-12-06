@@ -16,7 +16,7 @@ import PerfilPage from './pages/PerfilPage';
 import PublicationDetailPage from './pages/PublicationDetailPage';
 import SoportePage from './pages/SoportePage';
 import SoportePanelPage from './pages/SoportePanelPage';
-import { ContactoPage, NoEncontradaPage, NosotrosPage } from './pages/StaticPages';
+import { ComoFuncionaPage, ContactoPage, NoEncontradaPage, NosotrosPage } from './pages/StaticPages';
 
 /** Tras iniciar sesión lleva a la página protegida que se había pedido (si la hay y sigue vigente). */
 function RetornoTrasLogin() {
@@ -68,6 +68,7 @@ export default function App() {
                                 <Route path="/categorias/:codigo" element={<CategoriaPage />} />
                                 <Route path="/publicaciones/:id" element={<PublicationDetailPage />} />
                                 <Route path="/nosotros" element={<NosotrosPage />} />
+                                <Route path="/como-funciona" element={<ComoFuncionaPage />} />
                                 <Route path="/contacto" element={<ContactoPage />} />
                                 <Route path="/soporte" element={<SoportePage />} />
                                 <Route path="/soporte-panel" element={<SoportePanelPage />} />

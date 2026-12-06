@@ -131,6 +131,7 @@ describe('PublicationForm', () => {
         await escribir(c.querySelector('#pubDescripcion'), 'Mesa de madera maciza para seis personas');
         await escribir(c.querySelector('#pubUbicacion'), 'Concepción');
         await clic(c.querySelector('#mod-ENVIO'));
+        await clic(c.querySelector('#pubAcepta'));
         const entrada = c.querySelector('#pubFotos') as HTMLInputElement;
         const archivo = new File(['x'], 'foto.png', { type: 'image/png' });
         const transferencia = new DataTransfer();
@@ -142,6 +143,32 @@ describe('PublicationForm', () => {
         await enviarFormulario(c.querySelector('form'));
         await esperar();
         expect(onEnviar).toHaveBeenCalledWith(jasmine.objectContaining({ titulo: 'Mesa de comedor', precio: '45000', categoria: 'HOGAR', modalidadesEntrega: ['ENVIO'] }));
+    });
+
+    it('exige aceptar que Market-Road no se hace cargo de lo vendido (casilla)', async () => {
+        const onEnviar = jasmine.createSpy('onEnviar').and.resolveTo();
+        const c = await montar(<PublicationForm categorias={categorias} onEnviar={onEnviar} exigirLugar={false} />);
+        expect(c.querySelector('label[for=pubAcepta]').textContent).toContain('excepto los relacionados con niños');
+        expect((c.querySelector('#pubAcepta') as HTMLInputElement).checked).toBeFalse();
+        await escribir(c.querySelector('#pubTitulo'), 'Mesa de comedor');
+        await escribir(c.querySelector('#pubPrecio'), '45000');
+        await escribir(c.querySelector('#pubCategoria'), 'HOGAR');
+        await escribir(c.querySelector('#pubDescripcion'), 'Mesa de madera maciza para seis personas');
+        await escribir(c.querySelector('#pubUbicacion'), 'Concepción');
+        await clic(c.querySelector('#mod-ENVIO'));
+        const entrada = c.querySelector('#pubFotos') as HTMLInputElement;
+        const transferencia = new DataTransfer();
+        transferencia.items.add(new File(['x'], 'foto.png', { type: 'image/png' }));
+        entrada.files = transferencia.files;
+        entrada.dispatchEvent(new Event('change', { bubbles: true }));
+        await esperar();
+        await enviarFormulario(c.querySelector('form'));
+        expect(c.querySelector('[role=alert]').textContent).toContain('no se hace cargo');
+        expect(onEnviar).not.toHaveBeenCalled();
+        await clic(c.querySelector('#pubAcepta'));
+        await enviarFormulario(c.querySelector('form'));
+        await esperar();
+        expect(onEnviar).toHaveBeenCalled();
     });
 
     it('muestra el error y no llama a onEnviar si falta el título', async () => {

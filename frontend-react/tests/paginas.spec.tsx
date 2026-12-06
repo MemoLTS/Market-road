@@ -11,7 +11,7 @@ import PerfilPage from '../src/pages/PerfilPage';
 import PublicationDetailPage, { contactarVendedor } from '../src/pages/PublicationDetailPage';
 import SoportePage from '../src/pages/SoportePage';
 import SoportePanelPage from '../src/pages/SoportePanelPage';
-import { ContactoPage, NoEncontradaPage, NosotrosPage } from '../src/pages/StaticPages';
+import { ComoFuncionaPage, ContactoPage, NoEncontradaPage, NosotrosPage } from '../src/pages/StaticPages';
 import { adminService } from '../src/services/adminService';
 import { ApiError } from '../src/services/http';
 import { authService } from '../src/services/authService';
@@ -157,6 +157,25 @@ describe('Categorías y páginas estáticas', () => {
     it('Nosotros y la página 404 muestran su contenido', async () => {
         expect(texto(await montarConApp(<NosotrosPage />))).toContain('Sobre Market-Road');
         expect(texto(await montarConApp(<NoEncontradaPage />))).toContain('La página que buscas no existe.');
+    });
+});
+
+describe('Video tutorial embebido', () => {
+    beforeEach(preparar);
+    afterEach(limpiar);
+
+    it('Cómo funciona incluye un <video> con controles y fuente MP4', async () => {
+        const c = await montarConApp(<ComoFuncionaPage />);
+        const video = c.querySelector('video') as HTMLVideoElement;
+        expect(video).not.toBeNull();
+        expect(video.hasAttribute('controls')).toBeTrue();
+        expect(video.querySelector('source').getAttribute('src')).toBe('/videos/market-road-demo.mp4');
+        expect(texto(c)).toContain('Cómo funciona Market-Road');
+    });
+
+    it('Nosotros también incrusta el video', async () => {
+        const c = await montarConApp(<NosotrosPage />);
+        expect(c.querySelector('[data-testid="video-tutorial"] video')).not.toBeNull();
     });
 });
 

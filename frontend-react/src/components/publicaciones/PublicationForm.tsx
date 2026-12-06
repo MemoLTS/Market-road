@@ -19,6 +19,9 @@ const MODALIDADES = [
     { codigo: 'ENCUENTRO_PUBLICO', nombre: 'Encuentro en lugar público' },
 ];
 
+export const TEXTO_RESPONSABILIDAD = 'Entiendo que Market-Road no se hace cargo de los productos que se venden en el sitio. Se aceptan todo tipo de productos, excepto los relacionados con niños, y la venta y entrega se acuerdan solo entre las personas.';
+const MENSAJE_ACEPTAR = 'Debes aceptar que Market-Road no se hace cargo de lo que se vende en el sitio para publicar.';
+
 /**
  * Validación pura del formulario (se exporta para probarla sin renderizar).
  * En modo "editar" solo se revisan los campos de texto y el precio.
@@ -91,6 +94,7 @@ export default function PublicationForm({ categorias, onEnviar, onCancelar, modo
     });
     const [error, setError] = useState('');
     const [enviando, setEnviando] = useState(false);
+    const [acepta, setAcepta] = useState(false);
 
     const cambiar = (campo: 'titulo' | 'precio' | 'descripcion' | 'categoria' | 'unidades') => (e: ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>): void => setV(x => ({ ...x, [campo]: e.target.value }));
     const alternarModalidad = (codigo: string): void => setV(x => ({
@@ -102,6 +106,7 @@ export default function PublicationForm({ categorias, onEnviar, onCancelar, modo
         e.preventDefault();
         const invalido = validarPublicacion(v, { modo, exigirLugar, ubicacionOriginal: inicial?.ubicacion });
         if (invalido) { setError(invalido); return; }
+        if (modo === 'crear' && !acepta) { setError(MENSAJE_ACEPTAR); return; }
         setError('');
         setEnviando(true);
         try {
@@ -160,6 +165,12 @@ export default function PublicationForm({ categorias, onEnviar, onCancelar, modo
                             onChange={(e: ChangeEvent<HTMLInputElement>) => setV(x => ({ ...x, fotos: Array.from(e.target.files ?? []) }))} />
                     </Campo>
                 </>
+            )}
+            {modo === 'crear' && (
+                <div className="form-check mb-3 p-3 ps-5 border rounded-3 bg-body-tertiary">
+                    <input className="form-check-input" type="checkbox" id="pubAcepta" checked={acepta} onChange={e => setAcepta(e.target.checked)} />
+                    <label className="form-check-label small" htmlFor="pubAcepta">{TEXTO_RESPONSABILIDAD}</label>
+                </div>
             )}
             <div className="d-flex justify-content-end gap-2">
                 {onCancelar && <button type="button" className="btn btn-outline-secondary" onClick={onCancelar}>Cancelar</button>}
